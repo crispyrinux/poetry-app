@@ -1,0 +1,207 @@
+{
+    "metrics": {
+        "vus": {
+            "value": 3,
+            "min": 0,
+            "max": 150
+        },
+        "http_req_waiting": {
+            "max": 4380.7957,
+            "p(90)": 815.9433,
+            "p(95)": 986.5628949999998,
+            "avg": 502.9526081767796,
+            "min": 230.8816,
+            "med": 392.68449999999996
+        },
+        "data_sent": {
+            "rate": 7355.149017710188,
+            "count": 649050
+        },
+        "iterations": {
+            "rate": 73.57982061781411,
+            "count": 6493
+        },
+        "http_req_connecting": {
+            "min": 0,
+            "med": 0,
+            "max": 582.7203,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 6.7220479211579915
+        },
+        "data_received": {
+            "count": 126842293,
+            "rate": 1437399.2246561248
+        },
+        "http_reqs": {
+            "rate": 73.591152794099,
+            "count": 6494
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 6494,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "vus_max": {
+            "max": 150,
+            "value": 150,
+            "min": 150
+        },
+        "http_req_duration{expected_response:true}": {
+            "avg": 714.9525882352901,
+            "min": 237.8542,
+            "med": 601.5192999999999,
+            "max": 4631.7533,
+            "p(90)": 1180.5150899999999,
+            "p(95)": 1431.5734999999966
+        },
+        "http_req_receiving": {
+            "med": 249.5151,
+            "max": 2147.2445,
+            "p(90)": 465.36075,
+            "p(95)": 562.4715649999999,
+            "avg": 211.98786145672878,
+            "min": 0
+        },
+        "checks": {
+            "passes": 9102,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_blocked": {
+            "avg": 6.731070495842315,
+            "min": 0,
+            "med": 0,
+            "max": 583.3136,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "http_req_duration": {
+            "p(95)": 1431.5734999999966,
+            "avg": 714.9525882352901,
+            "min": 237.8542,
+            "med": 601.5192999999999,
+            "max": 4631.7533,
+            "p(90)": 1180.5150899999999,
+            "thresholds": {
+                "p(95)<500": true
+            }
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "http_req_sending": {
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.012118601786264244,
+            "min": 0,
+            "med": 0,
+            "max": 8.0859
+        },
+        "iteration_duration": {
+            "max": 4839.3943,
+            "p(90)": 1391.49764,
+            "p(95)": 1650.87484,
+            "avg": 922.204075204066,
+            "min": 439.1568,
+            "med": 813.8929
+        }
+    },
+    "setup_data": {
+        "authorIds": [
+            "094124e3-0e91-42f4-8dbc-dcaaccc2c28b",
+            "d09f075d-8132-4b9e-a524-034bdd3289c5",
+            "d09f075d-8132-4b9e-a524-034bdd3289c5",
+            "094124e3-0e91-42f4-8dbc-dcaaccc2c28b",
+            "d09f075d-8132-4b9e-a524-034bdd3289c5",
+            "d09f075d-8132-4b9e-a524-034bdd3289c5",
+            "d09f075d-8132-4b9e-a524-034bdd3289c5",
+            "094124e3-0e91-42f4-8dbc-dcaaccc2c28b",
+            "094124e3-0e91-42f4-8dbc-dcaaccc2c28b",
+            "094124e3-0e91-42f4-8dbc-dcaaccc2c28b",
+            "d09f075d-8132-4b9e-a524-034bdd3289c5",
+            "094124e3-0e91-42f4-8dbc-dcaaccc2c28b",
+            "d09f075d-8132-4b9e-a524-034bdd3289c5",
+            "d09f075d-8132-4b9e-a524-034bdd3289c5",
+            "d09f075d-8132-4b9e-a524-034bdd3289c5",
+            "094124e3-0e91-42f4-8dbc-dcaaccc2c28b",
+            "d09f075d-8132-4b9e-a524-034bdd3289c5",
+            "094124e3-0e91-42f4-8dbc-dcaaccc2c28b",
+            "d09f075d-8132-4b9e-a524-034bdd3289c5",
+            "094124e3-0e91-42f4-8dbc-dcaaccc2c28b"
+        ],
+        "poemIds": [
+            "277a38e0-5e60-43fa-8e9b-cb9c314adc56",
+            "bb290ac4-d276-4220-ad4b-f825bc6ab1e3",
+            "94ad61ca-1525-4db8-b236-2025c5c82c27",
+            "8d55ca6e-fb5c-47dd-841b-439bec06465a",
+            "25f61bcd-7ad0-402a-a535-7518f2848a69",
+            "1bbffaa7-3e74-4dd7-9557-ed5833ab7679",
+            "de8ea07a-00d5-4214-9853-65acdca98550",
+            "d768cbf6-c17d-4295-a988-c750a47ea402",
+            "6ec145aa-7f26-4c87-a711-55f9fcb8099e",
+            "4891c295-2c82-4719-ab51-f786a00e4ac3",
+            "41712a91-71d8-4800-87e0-6f5cacc65c23",
+            "afe08fcd-ccec-4e81-91d3-73391033fdfe",
+            "a103c289-bde3-4afb-8ae7-3d8bda7f2e41",
+            "9469fb20-7dad-4f35-980f-e4ce0a2b6d96",
+            "835577b4-06e3-4b60-b862-633a2c78eed4",
+            "82621bc9-f937-4f2c-881f-5ca7e291f80b",
+            "82262c89-5203-4676-a078-8104d357e8ca",
+            "5c7372dd-dc1e-43e6-b550-f6648e5ffd60",
+            "55c5293c-da09-4dc4-82b2-ddbdfde550cb",
+            "1709c042-b2fc-4073-9def-ca165a54a5c4"
+        ]
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+            "feed latest 200": {
+                "path": "::feed latest 200",
+                "id": "1b330418d2874be335c7b5a5452807c5",
+                "passes": 2609,
+                "fails": 0,
+                "name": "feed latest 200"
+            },
+            "tidak kena rate limit": {
+                "path": "::tidak kena rate limit",
+                "id": "934e52a9fca17d36fff0de17583db769",
+                "passes": 2609,
+                "fails": 0,
+                "name": "tidak kena rate limit"
+            },
+            "feed popular 200": {
+                "id": "0b811e27901ea517c47db59e4b34582e",
+                "passes": 1660,
+                "fails": 0,
+                "name": "feed popular 200",
+                "path": "::feed popular 200"
+            },
+            "search 200": {
+                "path": "::search 200",
+                "id": "f1430541508c538fdf29bbd85cfe5de5",
+                "passes": 1573,
+                "fails": 0,
+                "name": "search 200"
+            },
+            "detail poem 200": {
+                "path": "::detail poem 200",
+                "id": "76028ed7bc90e4115b07166c7e908fe4",
+                "passes": 651,
+                "fails": 0,
+                "name": "detail poem 200"
+            }
+        }
+    }
+}
