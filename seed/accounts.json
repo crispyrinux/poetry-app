@@ -1,0 +1,40 @@
+{
+  "password": "RahasiaDemo123",
+  "accounts": [
+    {
+      "key": "laras",
+      "username": "demo_laras",
+      "display_name": "Laras Adiwidya",
+      "email": "demo_laras@demo.local",
+      "bio": "Menulis hujan, kota, dan hal-hal yang tertinggal."
+    },
+    {
+      "key": "bayu",
+      "username": "demo_bayu",
+      "display_name": "Bayu Prakoso",
+      "email": "demo_bayu@demo.local",
+      "bio": "Perjalanan, kerja, dan jalan pulang."
+    },
+    {
+      "key": "sinta",
+      "username": "demo_sinta",
+      "display_name": "Sinta Maharani",
+      "email": "demo_sinta@demo.local",
+      "bio": "Merawat luka dengan kata."
+    },
+    {
+      "key": "raka",
+      "username": "demo_raka",
+      "display_name": "Raka Nurhadi",
+      "email": "demo_raka@demo.local",
+      "bio": "Mencari tenang di ruang sunyi."
+    },
+    {
+      "key": "nadia",
+      "username": "demo_nadia",
+      "display_name": "Nadia Kusuma",
+      "email": "demo_nadia@demo.local",
+      "bio": "Suara kecil untuk negeri."
+    }
+  ]
+}

@@ -38,3 +38,14 @@ Thumbs.db
 
 # Local database backup output
 backups/
+
+# Demo seed state (berisi token dan kredensial)
+seed/accounts.generated.json
+
+# Demo evidence and load test output
+demo/evidence/
+loadtest/results/
+loadtest/server-handoff/handoff-results/
+
+# Artefak handoff (buat ulang dari folder server-handoff/)
+loadtest/server-handoff.zip

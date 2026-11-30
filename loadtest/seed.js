@@ -1,3 +1,6 @@
+// Bulk data generator untuk load test, bukan data demo.
+// Jangan dijalankan sebelum demo: skrip ini menambah 60 puisi publik dan
+// mengubah peringkat tab Populer. Untuk data demo gunakan seed/seed.py.
 import http from 'k6/http';
 import { check } from 'k6';
 

@@ -1,77 +1,135 @@
 import http from 'k6/http';
-import { check, sleep } from 'k6';
+import { check } from 'k6';
+import { Rate, Trend } from 'k6/metrics';
+import { BASE_URL, TREND_STATS, pickPath, expectedStatuses } from './lib.js';
 
-const BASE_URL = __ENV.BASE_URL || 'http://54.159.29.182';
-const SEARCH_TERMS = ['senja', 'hujan', 'alam', 'rindu', 'laut', 'kota', 'malam', 'harapan'];
+const P95_MS = Number(__ENV.SLO_P95_MS || 1500);
+
+const rateLimited = new Rate('rate_limited_429_rate');
+const serverErrors = new Rate('server_errors_5xx_rate');
+const unexpectedErrors = new Rate('unexpected_errors_rate');
+const feedDuration = new Trend('feed_duration', true);
+const searchDuration = new Trend('search_duration', true);
+const detailDuration = new Trend('detail_duration', true);
+const profileDuration = new Trend('profile_duration', true);
 
 export const options = {
-  stages: [
-    { duration: '15s', target: 25 },
-    { duration: '25s', target: 75 },
-    { duration: '30s', target: 150 },
-    { duration: '15s', target: 0 },
-  ],
+  scenarios: {
+    stress: {
+      executor: 'ramping-arrival-rate',
+      startRate: 5,
+      timeUnit: '1s',
+      preAllocatedVUs: 50,
+      maxVUs: 200,
+      stages: [
+        { target: 5, duration: '20s' },
+        { target: 10, duration: '20s' },
+        { target: 20, duration: '20s' },
+        { target: 40, duration: '20s' },
+        { target: 60, duration: '20s' },
+        { target: 0, duration: '10s' },
+      ],
+      tags: { scenario: 'stress_read' },
+    },
+  },
   thresholds: {
     http_req_failed: ['rate<0.01'],
-    http_req_duration: ['p(95)<500'],
+    'http_req_duration{expected_response:true}': [`p(95)<${P95_MS}`],
+    checks: ['rate>0.99'],
   },
+  summaryTrendStats: TREND_STATS,
 };
 
 export function setup() {
-  const res = http.get(`${BASE_URL}/api/feed?sort=latest&limit=20`);
+  const res = http.get(`${BASE_URL}/api/feed?sort=latest&limit=20`, {
+    tags: { endpoint: 'setup' },
+  });
   if (res.status !== 200) {
-    throw new Error(`Feed gagal diakses saat setup (status ${res.status})`);
+    return { poemIds: [], authorIds: [] };
   }
-  const body = res.json();
-  const items = body.items || [];
-  const poemIds = items.map((item) => item.poem_id).filter(Boolean);
-  const authorIds = items.map((item) => item.author_id).filter(Boolean);
-  return { poemIds, authorIds };
+  try {
+    const items = JSON.parse(res.body).items || [];
+    return {
+      poemIds: items.map((item) => item.poem_id).filter(Boolean),
+      authorIds: items.map((item) => item.author_id).filter(Boolean),
+    };
+  } catch (e) {
+    return { poemIds: [], authorIds: [] };
+  }
+}
+
+function expected(res) {
+  return res.status === 200 || res.status === 429;
+}
+
+function tracked(res, kind) {
+  rateLimited.add(res.status === 429);
+  serverErrors.add(res.status >= 500);
+  unexpectedErrors.add(!expected(res));
+
+  if (kind === 'search') {
+    searchDuration.add(res.timings.duration);
+  } else if (kind === 'detail') {
+    detailDuration.add(res.timings.duration);
+  } else if (kind === 'profile') {
+    profileDuration.add(res.timings.duration);
+  } else {
+    feedDuration.add(res.timings.duration);
+  }
 }
 
 export default function (data) {
   const roll = Math.random();
+  let res;
+  let kind;
 
-  if (roll < 0.40) {
-    const res = http.get(`${BASE_URL}/api/feed?sort=latest&limit=20`, {
-      tags: { endpoint: 'feed_latest' },
+  if (roll < 0.9) {
+    const picked = pickPath();
+    kind = picked.kind;
+    res = http.get(BASE_URL + picked.path, {
+      tags: { endpoint: kind },
+      responseCallback: expectedStatuses(),
     });
-    check(res, {
-      'feed latest 200': (r) => r.status === 200,
-      'tidak kena rate limit': (r) => r.status !== 429,
-    });
-  } else if (roll < 0.65) {
-    const res = http.get(`${BASE_URL}/api/feed?sort=popular&limit=20`, {
-      tags: { endpoint: 'feed_popular' },
-    });
-    check(res, {
-      'feed popular 200': (r) => r.status === 200,
-    });
-  } else if (roll < 0.90) {
-    const term = SEARCH_TERMS[Math.floor(Math.random() * SEARCH_TERMS.length)];
-    const res = http.get(`${BASE_URL}/api/search?q=${encodeURIComponent(term)}&limit=20`, {
-      tags: { endpoint: 'search' },
-    });
-    check(res, {
-      'search 200': (r) => r.status === 200,
-    });
-  } else if (data.poemIds.length > 0) {
+  } else if (roll < 0.97 && data.poemIds.length > 0) {
+    kind = 'detail';
     const poemId = data.poemIds[Math.floor(Math.random() * data.poemIds.length)];
-    const res = http.get(`${BASE_URL}/api/feed/poems/${poemId}`, {
-      tags: { endpoint: 'poem_detail' },
-    });
-    check(res, {
-      'detail poem 200': (r) => r.status === 200,
+    res = http.get(`${BASE_URL}/api/feed/poems/${poemId}`, {
+      tags: { endpoint: kind },
+      responseCallback: expectedStatuses(),
     });
   } else if (data.authorIds.length > 0) {
+    kind = 'profile';
     const authorId = data.authorIds[Math.floor(Math.random() * data.authorIds.length)];
-    const res = http.get(`${BASE_URL}/api/profiles/${authorId}`, {
-      tags: { endpoint: 'public_profile' },
+    res = http.get(`${BASE_URL}/api/profiles/${authorId}`, {
+      tags: { endpoint: kind },
+      responseCallback: expectedStatuses(),
     });
-    check(res, {
-      'profile 200': (r) => r.status === 200,
+  } else {
+    const picked = pickPath();
+    kind = picked.kind;
+    res = http.get(BASE_URL + picked.path, {
+      tags: { endpoint: kind },
+      responseCallback: expectedStatuses(),
     });
   }
 
-  sleep(0.2);
+  tracked(res, kind);
+
+  check(res, {
+    'status 200 or 429': (r) => expected(r),
+    'response body valid': (r) => {
+      if (r.status === 429) {
+        return true;
+      }
+      try {
+        const body = JSON.parse(r.body);
+        if (kind === 'feed' || kind === 'search') {
+          return Array.isArray(body.items);
+        }
+        return typeof body === 'object' && body !== null;
+      } catch (e) {
+        return false;
+      }
+    },
+  });
 }

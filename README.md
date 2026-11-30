@@ -73,6 +73,16 @@ Smoke test terhadap stack yang berjalan:
 bash deploy/smoke-test.sh http://localhost:8080
 ```
 
+## Demo dan pengujian
+
+| Folder | Isi |
+|---|---|
+| [`seed/`](seed/README.md) | Data demo: 5 akun, 20 puisi, dan like |
+| [`demo/`](demo/DEMO_SCENARIO.md) | Skenario demo 15 menit dan checklist bukti |
+| [`loadtest/`](loadtest/README.md) | Skenario k6: smoke, stress, spike, rate limit, write-async |
+| [`loadtest/RESULTS.md`](loadtest/RESULTS.md) | Ringkasan hasil dan temuan |
+| [`loadtest/server-handoff/`](loadtest/server-handoff/README.md) | Tugas failover untuk pemegang server |
+
 ## Batasan yang diketahui
 
 Ini penting agar tidak terjadi klaim berlebih saat presentasi:

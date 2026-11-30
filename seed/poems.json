@@ -1,0 +1,164 @@
+{
+  "poems": [
+    {
+      "key": "laras-hujan-pelabuhan",
+      "author": "laras",
+      "title": "Hujan di Pelabuhan",
+      "visibility": "PUBLIC",
+      "likes_by": ["bayu", "sinta", "raka", "nadia"],
+      "content": "Hujan turun lagi di pelabuhan tua,\nmengetuk atap gudang yang sudah lama sepi.\nAku menunggu kapal yang tak pernah kembali,\nmembawa rindu yang dulu kita simpan.\n\nSenja jatuh perlahan di atas laut,\ndan hujan tetap menulis namamu di dermaga.\nSetiap tetesnya seperti rindu yang pulang,\nsinggah sebentar lalu pergi tanpa kabar.\n\nHujan, pelabuhan, dan aku yang menunggu —\ntiga hal yang sama-sama tidak pernah selesai."
+    },
+    {
+      "key": "laras-senja-jembatan",
+      "author": "laras",
+      "title": "Senja di Jembatan Tua",
+      "visibility": "PUBLIC",
+      "likes_by": ["nadia"],
+      "content": "Senja kembali duduk di jembatan tua,\nlangit berwarna seperti kenangan yang tak selesai.\nAngin membawa bau sungai dan debu jalan,\nsementara aku menunggu bayangan yang tak datang.\n\nDi sini dulu kita menghitung kenangan,\nsatu per satu, sampai lupa caranya pulang.\nSekarang senja hanya menunggu,\ndan aku masih menunggu hal yang sama.\n\nLangit masih sama, jembatannya masih tua,\nhanya kenangan yang perlahan jauh."
+    },
+    {
+      "key": "laras-surat-laut",
+      "author": "laras",
+      "title": "Surat untuk Laut",
+      "visibility": "PUBLIC",
+      "likes_by": [],
+      "content": "Laut tidak pernah membalas suratku,\ntapi aku tetap menulis setiap kali rindu datang.\nAku bercerita tentang matahari yang tenggelam,\ntentang angin yang membawa nama seseorang dari jauh.\n\nLaut tahu semua yang tidak sempat kuucapkan.\nIa menyimpan rindu di dasar yang gelap,\ndan mengembalikannya lewat ombak setiap pagi.\n\nKalau nanti aku jauh,\ntitipkan surat ini pada laut —\nbiar ia yang pulang membawaku."
+    },
+    {
+      "key": "laras-bunga-trotoar",
+      "author": "laras",
+      "title": "Bunga di Trotoar",
+      "visibility": "PRIVATE",
+      "likes_by": [],
+      "content": "Bunga kecil tumbuh di celah trotoar,\ntidak ada yang menanam, tidak ada yang merawat.\nHujan datang, ia tetap berdiri;\nhari panas, ia belajar bertahan.\n\nAku melihatnya setiap pagi,\ndi jalan yang sama, di hidup yang sama.\nBunga itu tidak bertanya kenapa ia tumbuh di sini,\nia hanya hidup, pelan-pelan, tanpa suara.\n\nMungkin hidup memang begitu:\ntumbuh di tempat yang tidak pernah kita pilih."
+    },
+    {
+      "key": "bayu-langkah-selesai",
+      "author": "bayu",
+      "title": "Langkah yang Tak Selesai",
+      "visibility": "PUBLIC",
+      "likes_by": ["sinta", "nadia"],
+      "content": "Sepuluh tahun aku melangkah,\njatuh, bangkit, jatuh lagi.\nLangkah demi langkah aku susun,\nwalau luka tidak pernah benar-benar pergi.\n\nMimpi masih sama seperti dulu,\nhanya tubuh yang kini lebih lelah.\nAku bertahan bukan karena kuat,\ntapi karena tidak tahu cara berhenti.\n\nLangkah ini mungkin tak selesai,\ntapi selama masih bisa melangkah, aku menang."
+    },
+    {
+      "key": "bayu-kamar-kosong",
+      "author": "bayu",
+      "title": "Kamar Kosong",
+      "visibility": "PUBLIC",
+      "likes_by": ["laras"],
+      "content": "Kamar ini masih kosong sejak kamu pergi,\nsepinya menempel di dinding seperti debu.\nAku membuka jendela, tapi sunyi tetap masuk,\nduduk di kursi yang dulu kamu pakai.\n\nTiada yang berubah, hanya suaranya yang hilang.\nAku menata buku, menata sepi,\nberharap ada yang kembali tanpa harus kupanggil.\n\nKamar ini kosong,\ndan aku belajar tinggal di dalamnya."
+    },
+    {
+      "key": "bayu-nisan-belakang",
+      "author": "bayu",
+      "title": "Nisan di Halaman Belakang",
+      "visibility": "PRIVATE",
+      "likes_by": [],
+      "content": "Ada nisan kecil di halaman belakang,\ntempat aku menyimpan semua yang tiada.\nAku tidak pernah membawa tangis ke sana,\nhanya diam, dan itu sudah cukup.\n\nPerpisahan tidak selalu punya kata.\nKadang ia hanya kursi kosong,\ndan airmata yang kering sebelum sempat jatuh.\n\nSetiap sepi aku datang,\nduduk di samping nisan,\nberbicara pada yang tidak lagi menjawab."
+    },
+    {
+      "key": "bayu-kerja-gelap",
+      "author": "bayu",
+      "title": "Kerja Sampai Gelap",
+      "visibility": "PUBLIC",
+      "likes_by": [],
+      "content": "Pagi masih gelap saat aku berangkat,\nlangkahku berat, tapi mimpi masih menyala.\nAku berusaha, jatuh, lalu berdiri lagi,\nkarena di rumah ada yang menunggu.\n\nKerja sampai gelap, pulang hampir mati,\nbesok bangun lagi dengan langkah yang sama.\nWaktu terus jalan, aku terus melangkah,\nbertahan bukan untuk pujian,\ntapi supaya hidup ini punya arti.\n\nMimpi tidak selalu besar,\nkadang hanya cukup untuk satu hari lagi."
+    },
+    {
+      "key": "sinta-jam-tiga",
+      "author": "sinta",
+      "title": "Jam Tiga Pagi",
+      "visibility": "PUBLIC",
+      "likes_by": ["raka"],
+      "content": "Jam tiga pagi, waktu berhenti sebentar.\nAku menunggu tidur yang tak kunjung datang,\nsementara kenangan duduk di tepi tempat tidur.\n\nHidup terasa seperti hari yang belum selesai,\ndan waktu terus berjalan tanpa bertanya.\nDi usia ini, aku belajar menghitung bayang,\nbukan menghitung hari.\n\nJam tiga pagi selalu sama:\nmenunggu, mengenang, lalu diam."
+    },
+    {
+      "key": "sinta-pulang-tak-pernah",
+      "author": "sinta",
+      "title": "Pulang yang Tak Pernah",
+      "visibility": "PUBLIC",
+      "likes_by": [],
+      "content": "Kamu bilang akan pulang sebelum hujan,\ntapi hujan sudah tiga kali datang.\nAku masih menunggu di pintu,\nmenyimpan rindu yang tak pernah kamu ambil.\n\nKamu pergi tanpa banyak kata,\nmembawa kenangan yang seharusnya tinggal.\nAku tidak tahu mana yang lebih jauh:\nkamu, atau jarak yang kamu tinggalkan.\n\nPulang itu janji,\ndan aku masih di sini menunggunya."
+    },
+    {
+      "key": "sinta-kenangan-meja",
+      "author": "sinta",
+      "title": "Kenangan di Meja Makan",
+      "visibility": "PUBLIC",
+      "likes_by": [],
+      "content": "Meja makan ini masih menyimpan kenangan,\nempat kursi, dua yang sudah lama kosong.\nAku mengenang suara sendok yang beradu,\ndan bayang yang duduk di seberang.\n\nHidup terus berjalan tanpa menunggu,\nhari ini, hari esok, tanpa jeda.\nTapi waktu di meja ini terasa berhenti.\nAku menata piring seperti dulu,\nberharap bayang itu pulang sebentar.\n\nKenangan tidak pernah benar-benar pergi,\nia hanya pura-pura jauh."
+    },
+    {
+      "key": "sinta-waktu-tersisa",
+      "author": "sinta",
+      "title": "Waktu yang Tersisa",
+      "visibility": "PUBLIC",
+      "likes_by": [],
+      "content": "Waktu tidak pernah kembali,\nia hanya berjalan ke depan.\nAku menghitung usia di cermin,\ndan bertanya sudah berapa banyak yang terlewat.\n\nHidup bukan soal panjangnya,\ntapi soal pilihan yang berani diambil.\nAda yang mati muda, ada yang hidup lama,\ntapi belum tentu keduanya sempat tumbuh.\n\nWaktu yang tersisa tidak banyak,\ntapi cukup untuk satu esok yang lebih baik."
+    },
+    {
+      "key": "raka-doa-subuh",
+      "author": "raka",
+      "title": "Doa Sebelum Subuh",
+      "visibility": "PUBLIC",
+      "likes_by": ["laras", "bayu", "sinta"],
+      "content": "Sebelum subuh, aku duduk dan berdoa.\nTuhan, aku datang dengan tangan kosong,\ntanpa syukur yang layak, tanpa iman yang utuh.\n\nDoa ini sederhana:\njangan biarkan aku lupa cara bersujud,\njangan biarkan ampun yang Kau beri jadi sia-sia.\n\nAku tidak meminta banyak,\nhanya hati yang masih bisa berdoa\nsaat dunia terlalu ramai.\n\nTuhan, dengarkan doa yang tidak sempat kuucapkan."
+    },
+    {
+      "key": "raka-sujud-langit",
+      "author": "raka",
+      "title": "Sujud di Bawah Langit",
+      "visibility": "PUBLIC",
+      "likes_by": [],
+      "content": "Aku bersujud di bawah langit yang luas,\ntanpa sajadah, hanya tanah dan doa.\nTuhan tidak butuh tempat yang megah,\nhanya hati yang mau datang.\n\nIman tidak selalu terasa,\nkadang ia hanya keberanian untuk tetap sujud\nsaat tidak ada yang melihat.\n\nLangit menyimpan doa yang tidak sempat kuucapkan,\ndan aku pulang dengan iman yang sedikit lebih penuh."
+    },
+    {
+      "key": "raka-takdir-sama",
+      "author": "raka",
+      "title": "Takdir yang Sama",
+      "visibility": "PUBLIC",
+      "likes_by": [],
+      "content": "Kita berjalan di takdir yang sama,\ntapi tidak selalu lewat jalan yang sama.\nTuhan menulis arah yang tidak kita pahami,\ndan kita menyebutnya kebetulan.\n\nAku belajar menerima takdir\nbukan karena menyerah,\ntapi karena percaya ada yang lebih tahu.\n\nDoaku sederhana: jangan sampai aku lupa\nbahwa takdir ini bukan milikku sendiri."
+    },
+    {
+      "key": "raka-ampun-tertunda",
+      "author": "raka",
+      "title": "Ampun yang Tertunda",
+      "visibility": "PUBLIC",
+      "likes_by": [],
+      "content": "Aku menunda ampun seperti menunda pulang.\nSetiap malam aku berdoa,\ntapi pagi kembali melakukan hal yang sama.\n\nTuhan, aku tahu Engkau maha pemaaf,\ntapi aku belum bisa memaafkan diriku.\nAmpun yang kutunda ini\nmembuat sujudku terasa berat.\n\nAku ingin datang dengan tangan yang bersih,\nwalau harus berkali-kali kembali.\n\nAmpun bukan hadiah, tapi pintu yang selalu terbuka."
+    },
+    {
+      "key": "nadia-kota-tidur",
+      "author": "nadia",
+      "title": "Kota yang Tidak Tidur",
+      "visibility": "PUBLIC",
+      "likes_by": ["laras", "bayu", "raka"],
+      "content": "Kota ini tidak pernah tidur,\nlampu-lampunya menjaga manusia yang pulang larut.\nAda yang berjualan, ada yang kehilangan arah,\nada yang hanya ingin pulang.\n\nRakyat kecil berjalan di trotoar yang sama,\nmenghitung hari dengan upah yang tidak pasti.\n\nKota yang tidak tidur ini\ntidak selalu adil pada manusianya.\n\nIa terang, tapi tidak selalu hangat."
+    },
+    {
+      "key": "nadia-rakyat-jendela",
+      "author": "nadia",
+      "title": "Rakyat di Balik Jendela",
+      "visibility": "PUBLIC",
+      "likes_by": [],
+      "content": "Di balik jendela, rakyat menonton negeri,\nmendengar janji yang diulang setiap tahun.\nKeadilan katanya sedang dijemput,\ntapi rakyat masih menunggu di depan pintu.\n\nMiskin bukan pilihan,\ntapi sering dianggap salah sendiri.\nAdil bukan kata yang sulit,\nyang sulit adalah melakukannya.\n\nRakyat hanya ingin hidup tanpa takut,\ndan keadilan yang tidak perlu dijanjikan lagi."
+    },
+    {
+      "key": "nadia-pasar-fajar",
+      "author": "nadia",
+      "title": "Pasar Sebelum Fajar",
+      "visibility": "PUBLIC",
+      "likes_by": [],
+      "content": "Pasar ini hidup sebelum matahari bangun,\nrakyat berjalan membawa dagangan dan doa.\nManusia saling tawar di gang sempit,\nmenghitung untung yang tidak seberapa.\n\nKota masih gelap, tapi pasar sudah terang.\nHari dimulai bukan oleh jam,\ntapi oleh tangan yang bekerja.\n\nMiskin di sini bukan alasan berhenti,\nhanya alasan untuk bangun lebih pagi."
+    },
+    {
+      "key": "nadia-negeri-lampu",
+      "author": "nadia",
+      "title": "Negeri Tanpa Lampu",
+      "visibility": "PUBLIC",
+      "likes_by": [],
+      "content": "Negeri ini punya banyak lampu,\ntapi sebagian kampung masih gelap.\nBangsa yang katanya besar,\nbelum tentu ingat pada rakyat kecil.\n\nPerang tidak selalu dengan senjata,\nkadang dengan harga beras dan sekolah yang jauh.\nDamai bukan hanya tidak ada perang,\ndamai adalah saat tidak ada yang perlu takut.\n\nNegeri tanpa lampu ini\nmenunggu tangan yang mau menyalakannya."
+    }
+  ]
+}
