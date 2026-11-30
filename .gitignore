@@ -1,12 +1,13 @@
 # Dependencies
 node_modules/
 venv/
-.env/
+.venv/
 
 # Environment and secrets
 .env
 .env.*
 !.env.example
+!deploy/.env.production.example
 
 # Build and cache output
 build/
@@ -15,6 +16,9 @@ coverage/
 .cache/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # Logs
 *.log
@@ -32,7 +36,5 @@ Thumbs.db
 # Docker
 .docker/
 
-# Documentation
-*.md
-!README.md
-docs/
+# Local database backup output
+backups/
