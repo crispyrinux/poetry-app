@@ -3,34 +3,53 @@
 Target: `http://54.159.29.182`
 Alat: k6 v2.4.0, dijalankan dari laptop (termasuk RTT ±0,5 detik).
 
-## Hasil setelah merge (1 Desember 2026)
+## Hasil final setelah merge (1 Desember 2026)
 
 Skrip `stress_read.js` dan `stress_write_async.js` sudah digabung: beban baca
 5→60 r/s dengan 10% detail/profil, dan skenario tulis menambahkan like.
 
+Hasil utama memakai test id `final-merge-r2`. Pada run ini semua request berhasil:
+tidak ada 429, tidak ada 5xx, dan checks 100%.
+
 | Skenario | Beban | Request | p95 | p99 | Max | 429 | 5xx | Status |
 |---|---|---:|---:|---:|---:|---:|---:|---|
-| Smoke | 1 VU, 8 endpoint | 8 | 2,08 s | — | 2,24 s | 0 | 0 | Lulus |
-| Stress | ramp 5→60 r/s, 1m50s | 2.440 | 622 ms | 1,67 s | 4,38 s | 0 | 0 | Lulus |
-| Write + async | ramp 5→20 VU, 1m30s | 1.017 | 1,53 s (all); 2,31 s (create) | — | 4,90 s | 0 | 0 | Threshold create gagal |
+| Smoke | 1 VU, 8 endpoint | 8 | 3,07 s | — | 3,24 s | 0 | 0 | Lulus* |
+| Stress | ramp 5→60 r/s, 1m50s | 2.327 | 5,25 s | 9,06 s | 27,96 s | 0 | 0 | p95 gagal |
+| Spike | 1→30 r/s, 25s | 601 | 588 ms | 3,22 s | 4,56 s | 0 | 0 | Lulus |
+| Rate limit | 20 r/s, 60s | 1.201 | 547 ms | 761 ms | 1,27 s | 0 | 0 | Lulus |
+| Write + async | ramp 5→20 VU, 1m30s | 948 | 2,00 s (all); 2,15 s (create) | 4,71 s | 5,38 s | 0 | 0 | Threshold create gagal |
 
-Catatan hasil merge:
+\* Smoke tidak punya threshold p95; lulus dari `checks` dan 0 error.
 
-- Stress: 2.439 iterasi, 10 dropped iterations (0,4%), checks 100%, 0 error.
-- Write: 194 puisi dibuat, 93 like, analisis 100% `COMPLETED`, rata-rata tunggu 2,18 dtk.
-- `http_req_duration{endpoint:create}` p95 = 2,31 dtk, melewati threshold 1,5 dtk.
-  Ini temuan beban tulis 20 VU, bukan kegagalan request (0% failed).
-- Rate limit masih 0×429 sampai 60 r/s.
+Catatan hasil final:
 
-Perintah: `node loadtest/run.js --scenario all --test-id final-demo` untuk runner.
-Hasil di atas memakai `k6 run` dengan summary `post-merge-*.json`.
+- Stress: 2.326 iterasi, **123 dropped iterations** (0,94/dtk), checks 100%,
+  0 error, 0×429, 0×5xx. p95 5,25 dtk melewati SLO 1,5 dtk; ini antrean latency,
+  bukan kegagalan request.
+- Spike: 601 request, 1 dropped iteration, checks 100%.
+- Rate limit: 1.201 request, 0×429. Rate limit 12 r/s tidak terpicu sampai 60 r/s.
+- Write: 175 puisi dibuat, 107 like, analisis 100% `COMPLETED`, rata-rata tunggu
+  2,63 dtk. p95 create 2,15 dtk melewati threshold 1,5 dtk.
+- Perintah:
+  `node loadtest/run.js --test-id final-merge-r2` lalu
+  `node loadtest/run.js --scenario write-async --test-id final-merge-r2`.
+
+## Variabilitas lingkungan live
+
+| Run | Stress p95 | Error | Catatan |
+|---|---:|---:|---|
+| `post-merge-stress` | 622 ms | 0 | Lulus SLO |
+| `final-merge-stress` | 3,53 s | 4,75% | Timeout/`000`, 0×5xx; indikasi jaringan |
+| `final-merge-r2-stress` | 5,25 s | 0 | 0×5xx, checks 100%; latency antrean |
+
+Angka final memakai `final-merge-r2` karena semua request berhasil. Selisih ini
+menunjukkan latency live bervariasi; untuk angka yang lebih stabil, jalankan dari
+EC2 region yang sama atau ulangi beberapa kali.
 
 ## Hasil historis (30 November 2026)
 
 > Dibuat sebelum skrip digabung; beban baca 2→20 r/s dan write 2 VU × 2.
 > Simpan sebagai pembanding, bukan bukti final.
-
-## Ringkasan
 
 | Skenario | Beban | Request | p95 | p99 | Max | 429 | 5xx | Status |
 |---|---|---:|---:|---:|---:|---:|---:|---|
@@ -48,13 +67,14 @@ Threshold yang dipakai:
 - `http_req_failed < 1%`
 - `p95 < 1500 ms` untuk stress/rate-limit, `< 2500 ms` untuk spike
 - `checks > 99%`
+- `http_req_duration{endpoint:create}` p95 < 1500 ms
 
 Pada hasil 30 November, semua threshold lulus. Tidak ada 5xx, tidak ada request gagal.
 
 ## Temuan
 
 1. **Rate limit 12 r/s tidak terpicu.**
-   Pada 20 r/s (rate-limit) dan 30 r/s (spike), tidak ada satu pun 429.
+   Tidak ada satu pun 429 pada 20 r/s, 30 r/s (spike), maupun 60 r/s (stress).
    Artinya perilaku live tidak sesuai `infra/nginx/default.conf` yang menetapkan
    `rate=12r/s`. Kemungkinan config server berbeda atau ada lebih dari satu
    instance Nginx. Perlu dicek di server:
@@ -64,30 +84,28 @@ Pada hasil 30 November, semua threshold lulus. Tidak ada 5xx, tidak ada request 
    docker compose exec nginx nginx -T | grep -n "limit_req"
    ```
 
-2. **Ada outlier ±32–34 detik pada stress test.**
-   p95 tetap 773 ms dan p99 1,1 detik, tetapi `max` mencapai 33,98 detik.
-   Rinciannya: `http_req_waiting` max 4,0 detik (sisi server), sedangkan
-   `http_req_receiving` max 33,7 detik (download body). Saat perintah manual
-   diulang, muncul outlier serupa (31,9 dtk) di feed dan search. Pola ini
-   menunjukkan stall di sisi penerimaan response/jaringan laptop, bukan
-   pemrosesan server. p95/p99 tetap normal.
+2. **Stress 60 r/s melewati SLO latency.**
+   p95 5,25 dtk, p99 9,06 dtk, max 27,96 dtk, tetapi 0 error dan checks 100%.
+   Artinya sistem masih merespons, tetapi antrean di puncak beban tidak memenuhi
+   SLO 1,5 dtk. Ada 123 dropped iterations karena `maxVUs` tercapai.
 
-3. **Latency naik wajar saat beban naik.**
-   Smoke 280 ms → stress 773 ms → rate-limit 927 ms. Tidak ada kegagalan,
-   hanya antrean yang membuat p95 naik.
+3. **Write 20 VU melewati SLO create.**
+   p95 `http_req_duration{endpoint:create}` = 2,15 dtk, di atas threshold 1,5 dtk.
+   Tidak ada request gagal dan analisis tetap 100% `COMPLETED`, jadi ini masalah
+   latency antrean tulis, bukan kegagalan fungsi. Perlu diturunkan VU atau
+   disepakati ulang SLO create-nya.
 
-4. **Beban tulis 20 VU melewati SLO create.**
-   Pada hasil merge 1 Desember, p95 `http_req_duration{endpoint:create}` = 2,31 dtk,
-   di atas threshold 1,5 dtk. Tidak ada request gagal dan analisis tetap 100%
-   `COMPLETED`, jadi ini masalah latency antrean tulis, bukan kegagalan fungsi.
-   Perlu diturunkan VU atau disepakati ulang SLO create-nya.
+4. **Spike dan rate limit tetap lulus.**
+   Spike p95 588 ms (target 2,5 dtk) dan rate limit p95 547 ms (target 1,5 dtk),
+   keduanya 0 error.
 
-5. **10 dropped iterations pada stress merge.**
-   Dari 2.449 iterasi yang diminta, 10 (0,4%) tidak sempat dijalankan karena
-   `maxVUs` tercapai di puncak 60 r/s. Threshold tetap lulus; angka ini dicatat
-   sebagai batas kapasitas tester, bukan error server.
+5. **Latency live bervariasi.**
+   Run `post-merge-stress` mencatat p95 622 ms, sedangkan `final-merge-r2`
+   mencatat p95 5,25 dtk tanpa error. Pada 30 November pernah muncul outlier
+   32–34 dtk di `http_req_receiving` yang mengarah ke jaringan laptop, bukan
+   pemrosesan server. Angka final sebaiknya dibaca bersama variabilitas ini.
 
-## Verifikasi perintah manual
+## Verifikasi perintah manual (30 November 2026)
 
 Perintah persis seperti checklist juga sudah dijalankan:
 
@@ -96,20 +114,20 @@ k6 run -e BASE_URL=http://54.159.29.182 loadtest/stress_read.js
 ```
 
 Hasil: **1.440 request, p95 554,87 ms, p99 798,48 ms, 0 error, 0×429, 0×5xx**.
-Semua threshold lulus.
+Semua threshold lulus pada skrip versi saat itu.
 
 ## Bukti
 
 File JSON ada di `loadtest/results/` (di-ignore Git):
 
 ```text
-final-demo-smoke.json
-final-demo-stress.json
-final-demo-spike.json
-final-demo-rate-limit.json
-post-merge-smoke.json
-post-merge-stress.json
-post-merge-write.json
+final-merge-r2-smoke.json
+final-merge-r2-stress.json
+final-merge-r2-spike.json
+final-merge-r2-rate-limit.json
+final-merge-r2-write-async.json
+post-merge-stress.json      # pembanding variabilitas
+final-demo-*.json           # historis 30 November
 ```
 
 `friend-read-scaled.json` adalah hasil awal dari teman dan disimpan sebagai
@@ -121,7 +139,8 @@ Untuk submit, zip folder `loadtest/results/` secara manual.
 ## Catatan untuk demo
 
 - Jalankan `smoke` dulu untuk memastikan semua endpoint hidup.
-- `stress` memakan waktu ±1 menit 50 detik; siapkan narasi selama tes berjalan.
-- `spike` hanya 25 detik dan paling terlihat untuk demo.
+- `stress` memakan waktu ±1 menit 50 detik; pada 60 r/s p95 bisa melewati SLO.
+  Jangan klaim semua lulus tanpa menjalankan ulang.
+- `spike` hanya 25 detik dan paling aman untuk ditampilkan.
 - Jangan menjalankan stress bersamaan dengan seeding atau demo interaktif.
 - Skenario failover MySQL/Redis tidak termasuk di sini karena butuh akses server.
