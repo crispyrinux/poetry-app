@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f3ef">
+  <title>Ruang Puisi — Temukan kata, temukan cerita</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#explore" data-view="explore"><span class="brand-mark">r.</span><span>ruang<span class="brand-light">puisi</span></span></a>
+    <form id="search-form" class="search-box">
+      <span aria-hidden="true">⌕</span>
+      <input id="search-input" type="search" placeholder="Cari judul, isi, atau keyword puisi..." autocomplete="off">
+      <button type="submit">Cari</button>
+    </form>
+    <div class="account-area">
+      <span id="account-label" class="account-label">Jelajahi karya</span>
+      <button id="login-open" class="button button-outline" type="button">Masuk</button>
+      <button id="logout-button" class="button button-ghost hidden" type="button">Keluar</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <p class="eyebrow">RUANG BACA</p>
+      <button class="nav-item active" data-view="explore"><span>◫</span> Explore</button>
+      <button class="nav-item" data-view="search"><span>⌕</span> Pencarian</button>
+      <button class="nav-item auth-required" data-view="mine"><span>▤</span> Puisi saya</button>
+      <button class="nav-item auth-required" data-view="profile-me"><span>◉</span> Profil saya</button>
+      <div class="sidebar-note">
+        <span class="note-mark">✳</span>
+        <p>Setiap puisi punya tempat. Temukan cerita di balik kata-kata.</p>
+      </div>
+      <div class="sidebar-footer">Social Poetry Platform<br><span>Tim A · Scalable Architecture</span></div>
+    </aside>
+
+    <main class="main-content">
+      <section id="view-explore" class="view active">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">RUANG PUBLIK</p>
+            <h1>Temukan puisi.</h1>
+            <p class="subheading">Kumpulan kata dan cerita dari para penulis.</p>
+          </div>
+          <div class="feed-tabs">
+            <button class="tab active" data-feed-sort="latest">Terbaru</button>
+            <button class="tab" data-feed-sort="popular">Populer</button>
+          </div>
+        </div>
+        <div id="feed-list" class="poem-list"></div>
+        <button id="load-more" class="button button-outline load-more hidden">Muat puisi lainnya</button>
+      </section>
+
+      <section id="view-search" class="view">
+        <div class="page-heading">
+          <div><p class="eyebrow">JELAJAHI KARYA</p><h1>Pencarian puisi.</h1><p class="subheading">Cari melalui judul, isi, keyword, atau tema.</p></div>
+        </div>
+        <div id="search-summary" class="search-summary">Masukkan kata atau frasa pada kotak pencarian di bagian atas.</div>
+        <div id="search-list" class="poem-list"></div>
+      </section>
+
+      <section id="view-mine" class="view">
+        <div class="page-heading"><div><p class="eyebrow">ARSIP PRIBADI</p><h1>Puisi saya.</h1><p class="subheading">Kelola semua karya yang pernah kamu tulis.</p></div><button class="button button-primary" id="write-open-mine">＋ Tulis puisi</button></div>
+        <div id="mine-list" class="poem-list"></div>
+      </section>
+
+      <section id="view-profile" class="view">
+        <div id="profile-content"></div>
+      </section>
+
+      <div id="page-message" class="page-message hidden" role="status"></div>
+    </main>
+
+    <aside class="right-rail">
+      <div class="rail-card write-card">
+        <p class="eyebrow">PUNYA CERITA?</p>
+        <h2>Bagikan lewat puisi.</h2>
+        <p>Tuliskan sesuatu yang ingin kamu simpan dan bagikan kepada pembaca lain.</p>
+        <button id="write-open" class="button button-primary button-full">＋ Buat puisi</button>
+      </div>
+      <div class="rail-card">
+        <p class="eyebrow">CARA KERJA</p>
+        <div class="mini-step"><span>01</span><p>Publikasikan puisi dari akunmu.</p></div>
+        <div class="mini-step"><span>02</span><p>Sistem memproses keyword dan tema secara otomatis.</p></div>
+        <div class="mini-step"><span>03</span><p>Pembaca menemukan karyamu melalui Explore dan Search.</p></div>
+      </div>
+      <div class="rail-footer">Karya yang baik layak ditemukan.</div>
+    </aside>
+  </div>
+
+  <dialog id="auth-dialog" class="modal">
+    <form id="auth-form" method="dialog" class="modal-card">
+      <button class="modal-close" type="button" data-close="auth-dialog">×</button>
+      <p class="eyebrow" id="auth-eyebrow">SELAMAT DATANG</p>
+      <h2 id="auth-title">Masuk ke Ruang Puisi</h2>
+      <div id="register-fields" class="hidden">
+        <label>Nama tampilan<input id="register-display" maxlength="80" required></label>
+        <label>Email (opsional)<input id="register-email" type="email" maxlength="150"></label>
+      </div>
+      <label>Username<input id="auth-username" minlength="3" maxlength="40" autocomplete="username" required></label>
+      <label>Password<input id="auth-password" type="password" minlength="8" maxlength="128" autocomplete="current-password" required></label>
+      <p id="auth-error" class="form-error"></p>
+      <button class="button button-primary button-full" type="submit" id="auth-submit">Masuk</button>
+      <p class="switch-auth"><span id="switch-label">Belum punya akun?</span> <button type="button" id="switch-auth">Daftar</button></p>
+    </form>
+  </dialog>
+
+  <dialog id="poem-dialog" class="modal">
+    <form id="poem-form" method="dialog" class="modal-card poem-modal">
+      <button class="modal-close" type="button" data-close="poem-dialog">×</button>
+      <p class="eyebrow">RUANG KARYA</p>
+      <h2 id="poem-dialog-title">Tulis puisi baru</h2>
+      <input id="poem-id" type="hidden">
+      <label>Judul puisi<input id="poem-title" maxlength="160" placeholder="Berikan judul untuk puisimu" required></label>
+      <label>Isi puisi<textarea id="poem-content" minlength="10" maxlength="12000" rows="10" placeholder="Tuliskan puisimu di sini..." required></textarea></label>
+      <label>Visibilitas<select id="poem-visibility"><option value="PUBLIC">Publik — tampil di Explore</option><option value="PRIVATE">Pribadi — hanya terlihat olehmu</option></select></label>
+      <p id="poem-error" class="form-error"></p>
+      <button class="button button-primary button-full" type="submit" id="poem-submit">Publikasikan puisi</button>
+      <p class="fine-print">Keyword dan tema akan diproses otomatis setelah puisi tersimpan.</p>
+    </form>
+  </dialog>
+
+  <dialog id="detail-dialog" class="modal">
+    <div class="modal-card detail-modal">
+      <button class="modal-close" type="button" data-close="detail-dialog">×</button>
+      <p class="eyebrow">KARYA PUBLIK</p>
+      <h2 id="detail-title"></h2>
+      <p id="detail-author" class="subheading"></p>
+      <div id="detail-content" class="detail-poem-content"></div>
+      <div id="detail-tags" class="tag-row"></div>
+    </div>
+  </dialog>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

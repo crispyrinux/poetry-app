@@ -1,0 +1,397 @@
+name: social-poetry-platform
+
+x-app-environment: &app-environment
+  JWT_SECRET: ${JWT_SECRET:-local-development-secret-change-before-deployment-2026-please-use-long-random-value}
+  JWT_ISSUER: ${JWT_ISSUER:-social-poetry-platform}
+  JWT_AUDIENCE: ${JWT_AUDIENCE:-social-poetry-api}
+  JWT_ACCESS_MINUTES: ${JWT_ACCESS_MINUTES:-30}
+  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-poetry}:${RABBITMQ_DEFAULT_PASS:-poetry_dev_password}@rabbitmq:5672/%2F
+  REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://jaeger:4318}
+  OTEL_SDK_DISABLED: ${OTEL_SDK_DISABLED:-false}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  EVENT_MAX_RETRIES: ${EVENT_MAX_RETRIES:-3}
+  RABBITMQ_PREFETCH: ${RABBITMQ_PREFETCH:-1}
+
+x-app-depends: &app-depends
+  mysql:
+    condition: service_healthy
+  rabbitmq:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
+  jaeger:
+    condition: service_started
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local_root_change_me}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./infra/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    command: ["sh", "-c", "rabbitmq-plugins enable --offline rabbitmq_prometheus && rabbitmq-server"]
+    expose:
+      - "15692"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-poetry}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-poetry_dev_password}
+    ports:
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  jaeger:
+    image: jaegertracing/jaeger:2.22.0
+    ports:
+      - "127.0.0.1:16686:16686"
+      - "127.0.0.1:4318:4318"
+    restart: unless-stopped
+
+  identity-api:
+    build:
+      context: .
+      dockerfile: services/identity_service/Dockerfile
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      <<: *app-environment
+      DATABASE_URL: mysql+pymysql://identity_user:identity_local_password@mysql:3306/identity_db?charset=utf8mb4
+    depends_on: *app-depends
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+
+  identity-outbox:
+    build:
+      context: .
+      dockerfile: services/identity_service/Dockerfile
+    command: ["python", "-m", "app.outbox_main"]
+    environment:
+      <<: *app-environment
+      DATABASE_URL: mysql+pymysql://identity_user:identity_local_password@mysql:3306/identity_db?charset=utf8mb4
+    depends_on: *app-depends
+    restart: unless-stopped
+
+  profile-api:
+    build:
+      context: .
+      dockerfile: services/profile_service/Dockerfile
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      <<: *app-environment
+      DATABASE_URL: mysql+pymysql://profile_user:profile_local_password@mysql:3306/profile_db?charset=utf8mb4
+    depends_on: *app-depends
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+
+  profile-consumer:
+    build:
+      context: .
+      dockerfile: services/profile_service/Dockerfile
+    command: ["python", "-m", "app.consumer"]
+    environment:
+      <<: *app-environment
+      OTEL_SERVICE_NAME: profile-projector
+      DATABASE_URL: mysql+pymysql://profile_user:profile_local_password@mysql:3306/profile_db?charset=utf8mb4
+    depends_on: *app-depends
+    restart: unless-stopped
+
+  profile-outbox:
+    build:
+      context: .
+      dockerfile: services/profile_service/Dockerfile
+    command: ["python", "-m", "app.outbox_main"]
+    environment:
+      <<: *app-environment
+      DATABASE_URL: mysql+pymysql://profile_user:profile_local_password@mysql:3306/profile_db?charset=utf8mb4
+    depends_on: *app-depends
+    restart: unless-stopped
+
+  poetry-api:
+    build:
+      context: .
+      dockerfile: services/poetry_service/Dockerfile
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      <<: *app-environment
+      DATABASE_URL: mysql+pymysql://poetry_user:poetry_local_password@mysql:3306/poetry_db?charset=utf8mb4
+    depends_on: *app-depends
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+
+  poetry-outbox:
+    build:
+      context: .
+      dockerfile: services/poetry_service/Dockerfile
+    command: ["python", "-m", "app.outbox_main"]
+    environment:
+      <<: *app-environment
+      DATABASE_URL: mysql+pymysql://poetry_user:poetry_local_password@mysql:3306/poetry_db?charset=utf8mb4
+    depends_on: *app-depends
+    restart: unless-stopped
+
+  poetry-status-projector:
+    build:
+      context: .
+      dockerfile: services/poetry_service/Dockerfile
+    command: ["python", "-m", "app.analysis_status_consumer"]
+    environment:
+      <<: *app-environment
+      OTEL_SERVICE_NAME: poetry-analysis-status-projector
+      DATABASE_URL: mysql+pymysql://poetry_user:poetry_local_password@mysql:3306/poetry_db?charset=utf8mb4
+      METRICS_PORT: 9114
+    depends_on: *app-depends
+    restart: unless-stopped
+
+  auto-tagging-worker:
+    build:
+      context: .
+      dockerfile: services/auto_tagging_service/Dockerfile
+    command: ["python", "-m", "app.consumer"]
+    environment:
+      <<: *app-environment
+      OTEL_SERVICE_NAME: auto-tagging-worker
+      DATABASE_URL: mysql+pymysql://analysis_user:analysis_local_password@mysql:3306/analysis_db?charset=utf8mb4
+      AUTO_TAG_LIMIT: ${AUTO_TAG_LIMIT:-5}
+      METRICS_PORT: 9108
+    depends_on: *app-depends
+    restart: unless-stopped
+
+  auto-tagging-outbox:
+    build:
+      context: .
+      dockerfile: services/auto_tagging_service/Dockerfile
+    command: ["python", "-m", "app.outbox_main"]
+    environment:
+      <<: *app-environment
+      DATABASE_URL: mysql+pymysql://analysis_user:analysis_local_password@mysql:3306/analysis_db?charset=utf8mb4
+    depends_on: *app-depends
+    restart: unless-stopped
+
+  theme-worker:
+    build:
+      context: .
+      dockerfile: services/theme_extraction_service/Dockerfile
+    command: ["python", "-m", "app.consumer"]
+    environment:
+      <<: *app-environment
+      OTEL_SERVICE_NAME: theme-extraction-worker
+      DATABASE_URL: mysql+pymysql://theme_user:theme_local_password@mysql:3306/theme_db?charset=utf8mb4
+      METRICS_PORT: 9110
+    depends_on: *app-depends
+    restart: unless-stopped
+
+  theme-outbox:
+    build:
+      context: .
+      dockerfile: services/theme_extraction_service/Dockerfile
+    command: ["python", "-m", "app.outbox_main"]
+    environment:
+      <<: *app-environment
+      DATABASE_URL: mysql+pymysql://theme_user:theme_local_password@mysql:3306/theme_db?charset=utf8mb4
+    depends_on: *app-depends
+    restart: unless-stopped
+
+  feed-api:
+    build:
+      context: .
+      dockerfile: services/feed_service/Dockerfile
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      <<: *app-environment
+      DATABASE_URL: mysql+pymysql://feed_user:feed_local_password@mysql:3306/feed_db?charset=utf8mb4
+    depends_on: *app-depends
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+
+  feed-projector:
+    build:
+      context: .
+      dockerfile: services/feed_service/Dockerfile
+    command: ["python", "-m", "app.projector"]
+    environment:
+      <<: *app-environment
+      OTEL_SERVICE_NAME: feed-projector-worker
+      DATABASE_URL: mysql+pymysql://feed_user:feed_local_password@mysql:3306/feed_db?charset=utf8mb4
+      METRICS_PORT: 9111
+    depends_on: *app-depends
+    restart: unless-stopped
+
+  search-api:
+    build:
+      context: .
+      dockerfile: services/search_service/Dockerfile
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      <<: *app-environment
+      DATABASE_URL: mysql+pymysql://search_user:search_local_password@mysql:3306/search_db?charset=utf8mb4
+    depends_on: *app-depends
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+
+  search-indexer:
+    build:
+      context: .
+      dockerfile: services/search_service/Dockerfile
+    command: ["python", "-m", "app.indexer"]
+    environment:
+      <<: *app-environment
+      OTEL_SERVICE_NAME: search-indexer-worker
+      DATABASE_URL: mysql+pymysql://search_user:search_local_password@mysql:3306/search_db?charset=utf8mb4
+      METRICS_PORT: 9112
+    depends_on: *app-depends
+    restart: unless-stopped
+
+  like-api:
+    build:
+      context: .
+      dockerfile: services/like_service/Dockerfile
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      <<: *app-environment
+      DATABASE_URL: mysql+pymysql://like_user:like_local_password@mysql:3306/like_db?charset=utf8mb4
+    depends_on: *app-depends
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+
+  like-poem-projector:
+    build:
+      context: .
+      dockerfile: services/like_service/Dockerfile
+    command: ["python", "-m", "app.projector"]
+    environment:
+      <<: *app-environment
+      OTEL_SERVICE_NAME: like-poem-projector
+      DATABASE_URL: mysql+pymysql://like_user:like_local_password@mysql:3306/like_db?charset=utf8mb4
+      METRICS_PORT: 9115
+    depends_on: *app-depends
+    restart: unless-stopped
+
+  like-outbox:
+    build:
+      context: .
+      dockerfile: services/like_service/Dockerfile
+    command: ["python", "-m", "app.outbox_main"]
+    environment:
+      <<: *app-environment
+      DATABASE_URL: mysql+pymysql://like_user:like_local_password@mysql:3306/like_db?charset=utf8mb4
+    depends_on: *app-depends
+    restart: unless-stopped
+
+  nginx:
+    build:
+      context: .
+      dockerfile: infra/nginx/Dockerfile
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      identity-api:
+        condition: service_healthy
+      profile-api:
+        condition: service_healthy
+      poetry-api:
+        condition: service_healthy
+      feed-api:
+        condition: service_healthy
+      search-api:
+        condition: service_healthy
+      like-api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.8.1
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=7d"]
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    depends_on:
+      - auto-tagging-worker
+      - theme-worker
+      - profile-consumer
+      - poetry-status-projector
+      - like-poem-projector
+      - feed-projector
+      - search-indexer
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:12.3.1
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin_change_me}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+  redis_data:
+  prometheus_data:
+  grafana_data:

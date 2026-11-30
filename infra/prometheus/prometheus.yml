@@ -1,0 +1,86 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "rabbitmq"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["rabbitmq:15692"]
+
+  - job_name: "auto-tagging-worker"
+    dns_sd_configs:
+      - names: ["auto-tagging-worker"]
+        type: A
+        port: 9108
+        refresh_interval: 15s
+
+  - job_name: "theme-extraction-worker"
+    dns_sd_configs:
+      - names: ["theme-worker"]
+        type: A
+        port: 9110
+        refresh_interval: 15s
+
+  - job_name: "feed-projector-worker"
+    dns_sd_configs:
+      - names: ["feed-projector"]
+        type: A
+        port: 9111
+        refresh_interval: 15s
+
+  - job_name: "search-indexer-worker"
+    dns_sd_configs:
+      - names: ["search-indexer"]
+        type: A
+        port: 9112
+        refresh_interval: 15s
+
+  - job_name: "profile-projector-worker"
+    dns_sd_configs:
+      - names: ["profile-consumer"]
+        type: A
+        port: 9113
+        refresh_interval: 15s
+
+  - job_name: "poetry-status-projector"
+    dns_sd_configs:
+      - names: ["poetry-status-projector"]
+        type: A
+        port: 9114
+        refresh_interval: 15s
+
+  - job_name: "like-poem-projector"
+    dns_sd_configs:
+      - names: ["like-poem-projector"]
+        type: A
+        port: 9115
+        refresh_interval: 15s
+
+  - job_name: "api-services"
+    metrics_path: /metrics
+    dns_sd_configs:
+      - names: ["identity-api"]
+        type: A
+        port: 8000
+        refresh_interval: 15s
+      - names: ["profile-api"]
+        type: A
+        port: 8000
+        refresh_interval: 15s
+      - names: ["poetry-api"]
+        type: A
+        port: 8000
+        refresh_interval: 15s
+      - names: ["feed-api"]
+        type: A
+        port: 8000
+        refresh_interval: 15s
+      - names: ["search-api"]
+        type: A
+        port: 8000
+        refresh_interval: 15s
+      - names: ["like-api"]
+        type: A
+        port: 8000
+        refresh_interval: 15s

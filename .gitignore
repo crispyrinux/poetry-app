@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+venv/
+.env/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Build and cache output
+build/
+dist/
+coverage/
+.cache/
+__pycache__/
+*.py[cod]
+
+# Logs
+*.log
+logs/
+
+# Editors and IDEs
+.vscode/
+.idea/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Docker
+.docker/
+
+# Documentation
+*.md
+!README.md
+docs/

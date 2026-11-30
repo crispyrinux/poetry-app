@@ -1,0 +1,3 @@
+-r requirements.txt
+yake==0.7.3
+stopwordsiso==0.7.1
